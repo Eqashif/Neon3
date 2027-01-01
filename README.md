@@ -2,7 +2,7 @@
 
 Built with Three.js r128 (loaded from a CDN), with help from an AI assistant.
 
-**Play:** https://eqashif.github.io/Browser-game2/
+**Play:** https://eqashif.github.io/Neon3/
 
 ## Files
 `index.html`, `style.css`, `game.js`
