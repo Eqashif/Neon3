@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NEON DODGE 3D — Abyss Edition</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="game-container"></div>
+<div id="fx-overlay"></div>
+<div id="callout-layer"></div>
+
+<!-- ============ HUD ============ -->
+<div id="hud">
+  <div class="hud-top">
+    <div class="hud-card">
+      <div class="score-block">
+        <span class="score-main" id="hud-score">0</span>
+        <span class="combo-badge" id="hud-combo">x1</span>
+      </div>
+      <div class="masks-row" id="hud-masks"></div>
+      <div class="sub-stats">
+        <span>BEST <strong id="hud-best">0</strong></span>
+        <span>SHARDS <strong id="hud-shards">0</strong></span>
+        <span>KILLS <strong id="hud-kills">0</strong></span>
+        <span>PARRIES <strong id="hud-parries">0</strong></span>
+      </div>
+    </div>
+
+    <div class="hud-center">
+      <div class="level-pill">
+        <span id="hud-level">SECTOR 1</span>
+        <span class="level-bar-wrap"><span class="level-bar-fill" id="hud-level-bar" style="display:block"></span></span>
+      </div>
+      <div class="biome-tag" id="hud-biome">NEON METROPOLIS</div>
+      <div class="active-powers">
+        <span class="power-chip shield" id="chip-shield">SHIELD</span>
+        <span class="power-chip slow" id="chip-slow">SLOW</span>
+        <span class="power-chip magnet" id="chip-magnet">MAGNET</span>
+        <span class="power-chip overdrive" id="chip-overdrive">OVERDRIVE</span>
+      </div>
+      <div id="boss-bar-wrap">
+        <div class="boss-header">
+          <span id="boss-name">⚠ BOSS</span>
+          <span id="boss-phase">PHASE 1</span>
+          <span id="boss-hp-text">100%</span>
+        </div>
+        <div class="boss-hp-bg"><div class="boss-hp-fill" id="boss-hp-fill"></div></div>
+        <div class="boss-stagger-bg"><div class="boss-stagger-fill" id="boss-stagger-fill"></div></div>
+      </div>
+      <div class="mission-pill" id="hud-mission">BOUNTY: —</div>
+    </div>
+
+    <div class="hud-actions">
+      <button class="icon-btn" id="btn-pause">❚❚ PAUSE</button>
+      <button class="icon-btn" id="btn-autofire">AUTO-FIRE: OFF</button>
+      <button class="icon-btn" id="btn-cam">CAM: CHASE</button>
+      <button class="icon-btn" id="btn-music">MUSIC</button>
+      <button class="icon-btn" id="btn-sfx">SFX</button>
+      <span id="hud-speed" class="icon-btn" style="cursor:default">252 KM/H</span>
+    </div>
+  </div>
+
+  <div class="hud-bottom">
+    <div class="meter-panel">
+      <div class="meter-row"><span>FLUX</span><strong id="hud-silk-label">40 / 100</strong></div>
+      <div class="bar-bg"><div class="silk-bar-fill" id="hud-silk-bar"></div></div>
+      <div class="meter-row"><span>PHASE DASH</span><strong id="hud-dash-label">READY (SHIFT)</strong></div>
+      <div class="bar-bg"><div class="dash-bar-fill" id="hud-dash-bar"></div></div>
+      <div class="meter-row"><span>OVERDRIVE</span><strong id="hud-od-label">0%</strong></div>
+      <div class="bar-bg"><div class="od-bar-fill" id="hud-od-bar"></div></div>
+      <div class="silk-arts-bar">
+        <div class="art-pill" id="art-bind">[H] REPAIR 50</div>
+        <div class="art-pill" id="art-lance">[1] LANCE 40</div>
+        <div class="art-pill" id="art-nova">[2] NOVA 55</div>
+      </div>
+    </div>
+
+    <div class="controls-hint">
+      <kbd>A</kbd>/<kbd>D</kbd> steer · <kbd>Space</kbd> jump · <kbd>J</kbd> slash · <kbd>S</kbd> down-strike · <kbd>X</kbd> parry<br>
+      <kbd>F</kbd> fire · <kbd>Shift</kbd> dash · <kbd>E</kbd> overdrive · <kbd>H</kbd> bind · <kbd>1</kbd>/<kbd>2</kbd> arts · <kbd>P</kbd> pause
+    </div>
+
+    <div class="touch-controls">
+      <div class="touch-group">
+        <div class="touch-btn" id="touch-left">◀</div>
+        <div class="touch-btn" id="touch-right">▶</div>
+      </div>
+      <div class="touch-group">
+        <div class="touch-btn fire" id="touch-fire">FIRE</div>
+        <div class="touch-btn action" id="touch-slash">SLASH</div>
+        <div class="touch-btn parry" id="touch-parry">PARRY</div>
+        <div class="touch-btn action" id="touch-pogo">POGO</div>
+        <div class="touch-btn action" id="touch-jump">JUMP</div>
+        <div class="touch-btn action" id="touch-dash">DASH</div>
+        <div class="touch-btn od" id="touch-od">OD</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MENU ============ -->
+<div class="screen-overlay visible" id="menu-screen">
+  <div class="modal-card">
+    <span class="brand-tag">ABYSS EDITION</span>
+    <h1 class="title-main">NEON DODGE 3D</h1>
+    <p class="subtitle">Dodge the void. Parry the impossible. Break the dreadnought.</p>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="play">▶ Play</button>
+      <button class="tab-btn" data-tab="hangar">🚀 Hangar</button>
+      <button class="tab-btn" data-tab="lab">🧪 Tech Lab</button>
+    </div>
+
+    <div class="tab-pane active" id="pane-play">
+      <div class="mode-grid">
+        <div class="mode-btn selected" data-mode="standard"><span class="m-name">Standard</span><span class="m-desc">Balanced neon survival</span></div>
+        <div class="mode-btn" data-mode="hyper"><span class="m-name">Hyperdrift</span><span class="m-desc">1.35x speed &amp; score</span></div>
+        <div class="mode-btn" data-mode="zen"><span class="m-name">Zen Cruise</span><span class="m-desc">Chill + free shield</span></div>
+      </div>
+      <div class="steelsoul-row" id="btn-steelsoul">
+        <span>☠ <strong>IRONCLAD</strong> — 1 Hull Cell, 2x Score &amp; Credits</span>
+        <span class="ship-action locked" id="steelsoul-badge">OFF</span>
+      </div>
+      <div class="legend-grid">
+        <div class="legend-item"><span class="dot" style="color:#39ff14;background:#39ff14"></span> Shield Dome</div>
+        <div class="legend-item"><span class="dot" style="color:#ffe600;background:#ffe600"></span> Time Warp</div>
+        <div class="legend-item"><span class="dot" style="color:#b84dff;background:#b84dff"></span> Shard Magnet</div>
+        <div class="legend-item"><span class="dot" style="color:#00f0ff;background:#00f0ff"></span> EMP Blast</div>
+        <div class="legend-item"><span class="dot" style="color:#ffd700;background:#ffd700"></span> Shards / Rings</div>
+        <div class="legend-item"><span class="dot" style="color:#00e5ff;background:#00e5ff"></span> Ramp / Turbo Pad</div>
+      </div>
+      <div class="credits-bar" style="margin-top:10px">
+        <span>BEST <strong id="menu-best">0</strong></span>
+        <span>BOSSES SLAIN <strong id="menu-bosses">0</strong></span>
+        <span>CORE <strong id="menu-crest">Hunter</strong></span>
+        <span>CREDITS <strong id="menu-credits">0</strong></span>
+      </div>
+      <button class="primary-btn" id="btn-start">▶ LAUNCH RUN (ENTER)</button>
+    </div>
+
+    <div class="tab-pane" id="pane-hangar">
+      <div class="credits-bar">
+        <span>ACTIVE SHIP: <strong id="hangar-active">Viper MK-I</strong></span>
+        <span>CREDITS <strong id="hangar-credits">0</strong></span>
+      </div>
+      <div class="ship-list" id="ship-list"></div>
+    </div>
+
+    <div class="tab-pane" id="pane-lab">
+      <div class="credits-bar">
+        <span>PERMANENT TECH</span>
+        <span>CREDITS <strong id="upgrade-credits">0</strong></span>
+      </div>
+      <div class="upgrade-list" id="upgrade-list"></div>
+      <div class="credits-bar" style="margin-top:10px">
+        <span>CORE</span>
+      </div>
+      <div class="crest-grid" id="crest-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PAUSE ============ -->
+<div class="screen-overlay" id="pause-screen">
+  <div class="modal-card">
+    <h1 class="title-main" style="font-size:30px">PAUSED</h1>
+    <p class="subtitle">Systems idle. The void waits.</p>
+    <button class="primary-btn" id="btn-resume">▶ RESUME</button>
+    <button class="secondary-btn" id="btn-restart-pause">⟳ RESTART RUN</button>
+    <button class="secondary-btn" id="btn-quit-menu">⌂ RETURN TO HANGAR</button>
+  </div>
+</div>
+
+<!-- ============ GAME OVER ============ -->
+<div class="screen-overlay" id="gameover-screen">
+  <div class="modal-card">
+    <span class="brand-tag">RUN TERMINATED</span>
+    <div class="new-best" id="go-new-best">★ NEW HIGH SCORE ★</div>
+    <div class="telemetry-grid">
+      <div class="stat-box"><div class="label">Score</div><div class="val" id="go-score">0</div></div>
+      <div class="stat-box"><div class="label">Best</div><div class="val" id="go-best">0</div></div>
+      <div class="stat-box"><div class="label">Sector</div><div class="val" id="go-level">1</div></div>
+      <div class="stat-box"><div class="label">Kills</div><div class="val" id="go-kills">0</div></div>
+      <div class="stat-box"><div class="label">Shards</div><div class="val" id="go-shards">0</div></div>
+      <div class="stat-box"><div class="label">Parries / Combo</div><div class="val" id="go-graze">0 / x1</div></div>
+    </div>
+    <p class="subtitle">Neon Credits earned: <strong style="color:#ffe600" id="go-credits">+0</strong></p>
+    <button class="primary-btn" id="btn-retry">⟳ FLY AGAIN (ENTER)</button>
+    <button class="secondary-btn" id="btn-go-hangar">⌂ HANGAR &amp; UPGRADES</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
